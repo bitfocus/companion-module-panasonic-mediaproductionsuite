@@ -1,50 +1,5 @@
-import type { ModuleConfig } from './config.js'
-import http from 'http'
-import https from 'https'
-import { URL } from 'url'
-
-async function httpGet(urlString: string, acceptType = 'text/plain'): Promise<{ status: number; data: Buffer; contentType: string }> {
-	return new Promise((resolve, reject) => {
-		const url = new URL(urlString)
-		const isHttps = url.protocol === 'https:'
-		const httpModule = isHttps ? https : http
-
-		const options = {
-			hostname: url.hostname,
-			port: url.port || (isHttps ? 443 : 80),
-			path: url.pathname + url.search,
-			method: 'GET',
-			headers: { Accept: acceptType },
-			timeout: 10000,
-		}
-
-		const request = httpModule.request(options, (response) => {
-			if (response.statusCode && response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
-				httpGet(response.headers.location, acceptType).then(resolve).catch(reject)
-				return
-			}
-
-			const chunks: Buffer[] = []
-			response.on('data', (chunk: Buffer) => chunks.push(chunk))
-			response.on('end', () => {
-				resolve({
-					status: response.statusCode ?? 500,
-					data: Buffer.concat(chunks),
-					contentType: response.headers['content-type'] ?? '',
-				})
-			})
-			response.on('error', reject)
-		})
-
-		request.on('error', reject)
-		request.on('timeout', () => {
-			request.destroy()
-			reject(new Error('Request timeout'))
-		})
-
-		request.end()
-	})
-}
+import type { ResolvedModuleConfig } from './config.js'
+import { httpGet } from './http-client.js'
 
 export interface VideoMixerResponse {
 	resp: 'ack' | 'nack'
@@ -62,20 +17,20 @@ export interface CellData {
 }
 
 export class VideoMixerApi {
-	private config: ModuleConfig
+	private config: ResolvedModuleConfig
 	private log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void
 
-	constructor(config: ModuleConfig, log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void) {
+	constructor(config: ResolvedModuleConfig, log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void) {
 		this.config = config
 		this.log = log
 	}
 
-	updateConfig(config: ModuleConfig): void {
+	updateConfig(config: ResolvedModuleConfig): void {
 		this.config = config
 	}
 
 	private buildUrl(command: string, params: Record<string, string | number> = {}): string {
-		const baseUrl = `http://${this.config.host}:${this.config.mpsPort}/cgi-bin/video_mixer`
+		const baseUrl = `http://${this.config.host}:${this.config.videoMixerPort}/cgi-bin/video_mixer`
 		const queryParams = new URLSearchParams()
 		queryParams.set('cmd', command)
 		for (const [key, value] of Object.entries(params)) {
