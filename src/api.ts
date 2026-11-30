@@ -21,7 +21,7 @@ async function httpGet(urlString: string, accept: string): Promise<{ status: num
 
                 const request = httpModule.request(options, (response: IncomingMessage) => {
                         if (response.statusCode && response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
-                        response.resume()
+                                response.resume()
                                 httpGet(response.headers.location, accept).then(resolve).catch(reject)
                                 return
                         }
