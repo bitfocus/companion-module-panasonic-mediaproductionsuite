@@ -1,7 +1,8 @@
-import type { ModuleConfig } from './config.js'
-import http from 'http'
-import https from 'https'
-import { URL } from 'url'
+import type { ResolvedModuleConfig } from './config.js'
+import { Buffer } from 'node:buffer'
+import http, { type IncomingMessage } from 'node:http'
+import https from 'node:https'
+import { URL } from 'node:url'
 
 async function httpGet(urlString: string, accept: string): Promise<{ status: number; contentType: string; data: Buffer }> {
         return new Promise((resolve, reject) => {
@@ -18,7 +19,7 @@ async function httpGet(urlString: string, accept: string): Promise<{ status: num
                         timeout: 10000,
                 }
 
-                const request = httpModule.request(options, (response) => {
+                const request = httpModule.request(options, (response: IncomingMessage) => {
                         if (response.statusCode && response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
                                 response.resume()
                                 httpGet(response.headers.location, accept).then(resolve).catch(reject)
@@ -37,7 +38,7 @@ async function httpGet(urlString: string, accept: string): Promise<{ status: num
                         response.on('error', reject)
                 })
 
-                request.on('error', (error) => {
+                request.on('error', (error: Error) => {
                         reject(error)
                 })
 
@@ -118,16 +119,19 @@ export interface PersonData {
         name: string
 }
 
+export type TrackingControlParameter = 'sensitivity' | 'pt_speed' | 'z_speed'
+export type TrackingControlDirection = 'inc' | 'dec'
+
 export class PanasonicAutoFramingApi {
-        private config: ModuleConfig
+        private config: ResolvedModuleConfig
         private log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void
 
-        constructor(config: ModuleConfig, log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void) {
+        constructor(config: ResolvedModuleConfig, log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void) {
                 this.config = config
                 this.log = log
         }
 
-        updateConfig(config: ModuleConfig): void {
+        updateConfig(config: ResolvedModuleConfig): void {
                 this.config = config
         }
 
@@ -135,7 +139,7 @@ export class PanasonicAutoFramingApi {
                 const paramString = Object.entries(params)
                         .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
                         .join('&')
-                return `http://${this.config.host}:${this.config.port}/cgi-bin/auto_framing?cmd=${cmd}&${paramString}`
+                return `http://${this.config.host}:${this.config.autoFramingPort}/cgi-bin/auto_framing?cmd=${cmd}&${paramString}`
         }
 
         async sendCommand(cmd: string, params: Record<string, string | number>): Promise<ApiResponse> {
@@ -176,9 +180,13 @@ export class PanasonicAutoFramingApi {
                 return this.sendCommand('FramingState', { id })
         }
 
+        async selectTargetId(id: number, targetId: number): Promise<ApiResponse> {
+                return this.sendCommand('TargetID', { id, mode: 'select', target_id: targetId })
+        }
+
         async trackingControl(
                 id: number,
-                options: { pt_speed?: number; z_speed?: number; sensitivity?: number }
+                options: Partial<Record<TrackingControlParameter, number>>
         ): Promise<ApiResponse> {
                 const params: Record<string, string | number> = { id }
                 if (options.pt_speed !== undefined) params.pt_speed = options.pt_speed

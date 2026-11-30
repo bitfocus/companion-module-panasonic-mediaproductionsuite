@@ -1,4 +1,4 @@
-import type { ModuleConfig } from './config.js'
+import type { ResolvedModuleConfig } from './config.js'
 import http from 'http'
 import https from 'https'
 import { URL } from 'url'
@@ -69,21 +69,39 @@ export interface CameraStateResponse {
 	auto_zoom?: number
 }
 
+export type CropTarget = 'yellow' | 'green' | 'magenta'
+export type TrackingAngle = 'upper' | 'body' | 'full' | 'off'
+
+export interface CropStateResponse extends AutoTrackingResponse {
+	id?: number
+	function?: number
+	start_stop?: number[]
+	tracking_status?: string[]
+	angle?: string[]
+	target_face?: number | number[]
+	auto_face_search?: number[]
+	crop_adjust?: CropTarget
+	crop_output?: CropTarget
+	sdi_output_select?: number
+	ndi_output_select?: number
+	ip2_output_select?: number
+}
+
 export class AutoTrackingApi {
-	private config: ModuleConfig
+	private config: ResolvedModuleConfig
 	private log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void
 
-	constructor(config: ModuleConfig, log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void) {
+	constructor(config: ResolvedModuleConfig, log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void) {
 		this.config = config
 		this.log = log
 	}
 
-	updateConfig(config: ModuleConfig): void {
+	updateConfig(config: ResolvedModuleConfig): void {
 		this.config = config
 	}
 
 	private buildUrl(command: string, params: Record<string, string | number> = {}): string {
-		const baseUrl = `http://${this.config.host}:${this.config.mpsPort}/cgi-bin/auto_tracking`
+		const baseUrl = `http://${this.config.host}:${this.config.autoTrackingPort}/cgi-bin/auto_tracking`
 		const queryParams = new URLSearchParams()
 		queryParams.set('cmd', command)
 		for (const [key, value] of Object.entries(params)) {
@@ -93,24 +111,44 @@ export class AutoTrackingApi {
 	}
 
 	private parseResponse(data: string): AutoTrackingResponse {
-		const parts = data.split(',')
-		const result: Record<string, string | number | number[]> = {}
+		const text = data.trim()
+		const fields = /\s*([a-zA-Z_]\w*)\s*:\s*(\[[^\]]*\]|"(?:\\.|[^"\\])*"|[^,]+?)\s*(?:,|$)/gy
+		const result: Record<string, string | number | number[] | string[]> = {}
 
-		for (const part of parts) {
-			const [key, value] = part.split(':')
-			if (key && value !== undefined) {
-				const trimmedKey = key.trim()
-				const trimmedValue = value.trim()
-				if (trimmedKey === 'preset' || trimmedKey === 'pan_tilt_limit' || trimmedKey === 'target_position' || trimmedKey === 'target_position_area') {
-					result[trimmedKey] = trimmedValue.split(',').map((v) => parseInt(v.trim(), 10))
-				} else if (!isNaN(Number(trimmedValue))) {
-					result[trimmedKey] = parseInt(trimmedValue, 10)
-				} else {
-					result[trimmedKey] = trimmedValue
+		while (fields.lastIndex < text.length) {
+			const field = fields.exec(text)
+			if (!field) throw new Error('Invalid Auto Tracking response fields')
+			const key = field[1]
+			const rawValue = field[2].trim()
+			if (rawValue.startsWith('[') || rawValue.startsWith('"')) {
+				let value: unknown
+				try {
+					value = JSON.parse(rawValue)
+				} catch (error) {
+					const entries = rawValue.slice(1, -1).trim()
+					if ((key !== 'angle' && key !== 'tracking_status') || !rawValue.startsWith('[') || !rawValue.endsWith(']') ||
+						!/^\s*[A-Za-z][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z][A-Za-z0-9_]*)*\s*$/.test(entries)) {
+						throw error
+					}
+					value = entries.split(',').map((entry) => entry.trim())
 				}
+				if (typeof value === 'string' || (Array.isArray(value) && (
+					value.every((entry: unknown) => typeof entry === 'number' && Number.isFinite(entry)) ||
+					value.every((entry: unknown) => typeof entry === 'string')
+				))) {
+					Object.defineProperty(result, key, { value, enumerable: true, configurable: true })
+				} else {
+					throw new Error('Invalid Auto Tracking response value')
+				}
+			} else {
+				const value = rawValue !== '' && Number.isFinite(Number(rawValue)) ? Number(rawValue) : rawValue
+				Object.defineProperty(result, key, { value, enumerable: true, configurable: true })
 			}
 		}
 
+		if (result.resp !== 'ack' && result.resp !== 'nack') {
+			throw new Error('Invalid Auto Tracking response status')
+		}
 		return result as unknown as AutoTrackingResponse
 	}
 
@@ -156,38 +194,7 @@ export class AutoTrackingApi {
 				throw new Error(`HTTP error: ${response.status}`)
 			}
 
-			const parts = response.data.split(',')
-			const result: Record<string, number | number[] | string> = {}
-
-			for (const part of parts) {
-				const colonIndex = part.indexOf(':')
-				if (colonIndex > 0) {
-					const key = part.substring(0, colonIndex).trim()
-					const value = part.substring(colonIndex + 1).trim()
-
-					if (key === 'preset') {
-						const presetValues: number[] = []
-						let remaining = value
-						for (let i = 0; i < 10 && remaining; i++) {
-							const match = remaining.match(/^(\d+),?/)
-							if (match) {
-								presetValues.push(parseInt(match[1], 10))
-								remaining = remaining.substring(match[0].length)
-							}
-						}
-						result[key] = presetValues
-					} else if (key === 'pan_tilt_limit') {
-						const limitValues = value.split(',').slice(0, 4).map((v) => parseInt(v.trim(), 10))
-						result[key] = limitValues
-					} else if (!isNaN(Number(value))) {
-						result[key] = parseInt(value, 10)
-					} else {
-						result[key] = value
-					}
-				}
-			}
-
-			return result as unknown as CameraStateResponse
+			return this.parseResponse(response.data)
 		} catch (error) {
 			const errorMessage = error instanceof Error ? error.message : 'Unknown error'
 			this.log('error', `Auto Tracking API error: ${errorMessage}`)
@@ -197,6 +204,10 @@ export class AutoTrackingApi {
 
 	async trackingControl(id: number, enable: 'on' | 'off'): Promise<AutoTrackingResponse> {
 		return this.sendCommand('TrackingControl', { id, enable })
+	}
+
+	async cropState(id: number): Promise<CropStateResponse> {
+		return this.sendCommand('CropState', { id })
 	}
 
 	async cameraControlView(id: number, control: 'start' | 'stop'): Promise<AutoTrackingResponse> {
@@ -209,5 +220,68 @@ export class AutoTrackingApi {
 
 	async preset(id: number, mode: 'set' | 'clear' | 'recall', presetNum: number): Promise<AutoTrackingResponse> {
 		return this.sendCommand('Preset', { id, mode, preset_num: presetNum })
+	}
+
+	async targetFace(id: number, mode: 'select' | 'clear', faceId?: number): Promise<AutoTrackingResponse> {
+		const params: Record<string, string | number> = { id, mode }
+		if (mode === 'select') {
+			if (faceId === undefined) {
+				throw new Error('faceId is required when selecting an Auto Tracking target face')
+			}
+			params.face_id = faceId
+		}
+		return this.sendCommand('TargetFace', params)
+	}
+
+	async cropFunction(id: number, functionMode: 'on' | 'off'): Promise<AutoTrackingResponse> {
+		return this.sendCommand('CropFunction', { id, function: functionMode })
+	}
+
+	async cropStartStop(id: number, target: CropTarget, process: 'start' | 'stop'): Promise<AutoTrackingResponse> {
+		return this.sendCommand('CropStartStop', { id, target, process })
+	}
+
+	async cropAngle(id: number, target: CropTarget, mode: TrackingAngle): Promise<AutoTrackingResponse> {
+		return this.sendCommand('CropAngle', { id, target, mode })
+	}
+
+	async cropTargetFace(
+		id: number,
+		target: CropTarget,
+		mode: 'select' | 'clear',
+		faceId?: number
+	): Promise<AutoTrackingResponse> {
+		const params: Record<string, string | number> = { id, target, mode }
+		if (mode === 'select') {
+			if (faceId === undefined) {
+				throw new Error('faceId is required when selecting a crop target face')
+			}
+			params.face_id = faceId
+		}
+		return this.sendCommand('CropTargetFace', params)
+	}
+
+	async cropAutoFaceSearch(id: number, target: CropTarget, mode: 0 | 1): Promise<AutoTrackingResponse> {
+		return this.sendCommand('CropAutoFaceSearch', { id, target, mode })
+	}
+
+	async cropAdjust(id: number, target: CropTarget): Promise<AutoTrackingResponse> {
+		return this.sendCommand('CropAdjust', { id, target })
+	}
+
+	async cropOutput(id: number, target: CropTarget): Promise<AutoTrackingResponse> {
+		return this.sendCommand('CropOutput', { id, target })
+	}
+
+	async sdiOutputSelect(id: number, mode: 0 | 1): Promise<AutoTrackingResponse> {
+		return this.sendCommand('SDIOutputSelect', { id, mode })
+	}
+
+	async ndiOutputSelect(id: number, mode: 0 | 1): Promise<AutoTrackingResponse> {
+		return this.sendCommand('NDIOutputSelect', { id, mode })
+	}
+
+	async ip2OutputSelect(id: number, mode: 0 | 1): Promise<AutoTrackingResponse> {
+		return this.sendCommand('IP2OutputSelect', { id, mode })
 	}
 }

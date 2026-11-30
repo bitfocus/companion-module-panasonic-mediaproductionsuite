@@ -2,15 +2,15 @@
   "id": "panasonic-mediaproductionsuite",
   "name": "Panasonic Media Production Suite",
   "shortname": "MPS",
-  "description": "Control Panasonic Media Production Suite including Auto Framing, Auto Tracking, Video Mixer, and License APIs",
-  "version": "1.0.0",
+  "description": "Control Panasonic Media Production Suite Auto Framing, Auto Tracking, and Video Mixer plugins",
+  "version": "0.0.0",
   "license": "MIT",
   "repository": "git+https://github.com/bitfocus/companion-module-panasonic-mediaproductionsuite.git",
   "bugs": "https://github.com/bitfocus/companion-module-panasonic-mediaproductionsuite/issues",
   "maintainers": [
     {
-      "name": "Samuel Lynam",
-      "email": "sam.lynam@eu.panasonic.com"
+      "name": "Masashi Sawata",
+      "email": "sawata.masashi@jp.panasonic.com"
     }
   ],
   "legacyIds": [],
@@ -20,7 +20,7 @@
     "apiVersion": "1.15.1",
     "entrypoint": "../dist/main.js"
   },
-  "manufacturer": "Panasonic",
+  "manufacturer": "Panasonic Corporation",
   "products": ["Media Production Suite", "Auto Framing Plugin", "Auto Tracking Plugin", "Video Mixer Plugin"],
   "keywords": ["panasonic", "auto framing", "auto tracking", "video mixer", "camera", "tracking", "media production suite"]
 }
