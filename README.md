@@ -54,9 +54,9 @@ SPGM, SDSK
 
 ## Compatibility
 
-- **Companion**: v3.0+
+- **Companion**: v5.1
 - **Companion module runtime**: Node 26 (provided by Companion)
-- **Local build/test engine**: Node.js `>=18.0.0` as declared in `package.json`; verified with v26.13.1
+- **Local build/test engine**: Node.js `26` as declared in `package.json`; verified with v26.13.1
 - **Panasonic Software**: Media Production Suite with Auto Framing, Auto Tracking, and Video Mixer Plugins
 
 ## License
