@@ -1,29 +1,31 @@
 {
-  "name": "companion-module-panasonic-mediaproductionsuite",
-  "version": "2.0.0",
-  "type": "module",
-  "main": "dist/main.js",
-  "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "dev": "tsc -p tsconfig.build.json --watch",
-    "test": "node --test"
-  },
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/bitfocus/companion-module-panasonic-mediaproductionsuite.git"
-  },
-  "dependencies": {
-    "@companion-module/base": "~1.15.1"
-  },
-  "devDependencies": {
-    "@companion-module/tools": "^2.9.0",
-    "@types/node": "^22.0.0",
-    "typescript": "~5.7.0"
-  },
-  "engines": {
-    "node": "26"
-  },
-  "prettier": "@companion-module/tools/.prettierrc.json",
-  "packageManager": "yarn@4.18.1"
+	"name": "companion-module-panasonic-mediaproductionsuite",
+	"version": "2.0.0",
+	"type": "module",
+	"main": "dist/main.js",
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json",
+		"dev": "tsc -p tsconfig.build.json --watch",
+		"test": "node --test",
+		"format": "prettier -w ."
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/bitfocus/companion-module-panasonic-mediaproductionsuite.git"
+	},
+	"dependencies": {
+		"@companion-module/base": "~1.15.1"
+	},
+	"devDependencies": {
+		"@companion-module/tools": "^2.9.0",
+		"@types/node": "^22.0.0",
+		"prettier": "^3.10.1",
+		"typescript": "~5.7.0"
+	},
+	"engines": {
+		"node": "26"
+	},
+	"prettier": "@companion-module/tools/.prettierrc.json",
+	"packageManager": "yarn@4.18.1"
 }

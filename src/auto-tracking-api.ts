@@ -91,7 +91,10 @@ export class AutoTrackingApi {
 	private config: ResolvedModuleConfig
 	private log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void
 
-	constructor(config: ResolvedModuleConfig, log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void) {
+	constructor(
+		config: ResolvedModuleConfig,
+		log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void,
+	) {
 		this.config = config
 		this.log = log
 	}
@@ -126,16 +129,22 @@ export class AutoTrackingApi {
 					value = JSON.parse(rawValue)
 				} catch (error) {
 					const entries = rawValue.slice(1, -1).trim()
-					if ((key !== 'angle' && key !== 'tracking_status') || !rawValue.startsWith('[') || !rawValue.endsWith(']') ||
-						!/^\s*[A-Za-z][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z][A-Za-z0-9_]*)*\s*$/.test(entries)) {
+					if (
+						(key !== 'angle' && key !== 'tracking_status') ||
+						!rawValue.startsWith('[') ||
+						!rawValue.endsWith(']') ||
+						!/^\s*[A-Za-z][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z][A-Za-z0-9_]*)*\s*$/.test(entries)
+					) {
 						throw error
 					}
 					value = entries.split(',').map((entry) => entry.trim())
 				}
-				if (typeof value === 'string' || (Array.isArray(value) && (
-					value.every((entry: unknown) => typeof entry === 'number' && Number.isFinite(entry)) ||
-					value.every((entry: unknown) => typeof entry === 'string')
-				))) {
+				if (
+					typeof value === 'string' ||
+					(Array.isArray(value) &&
+						(value.every((entry: unknown) => typeof entry === 'number' && Number.isFinite(entry)) ||
+							value.every((entry: unknown) => typeof entry === 'string')))
+				) {
 					Object.defineProperty(result, key, { value, enumerable: true, configurable: true })
 				} else {
 					throw new Error('Invalid Auto Tracking response value')
@@ -152,7 +161,10 @@ export class AutoTrackingApi {
 		return result as unknown as AutoTrackingResponse
 	}
 
-	private async sendCommand(command: string, params: Record<string, string | number> = {}): Promise<AutoTrackingResponse> {
+	private async sendCommand(
+		command: string,
+		params: Record<string, string | number> = {},
+	): Promise<AutoTrackingResponse> {
 		const url = this.buildUrl(command, params)
 		this.log('debug', `Auto Tracking API: ${url}`)
 
@@ -249,7 +261,7 @@ export class AutoTrackingApi {
 		id: number,
 		target: CropTarget,
 		mode: 'select' | 'clear',
-		faceId?: number
+		faceId?: number,
 	): Promise<AutoTrackingResponse> {
 		const params: Record<string, string | number> = { id, target, mode }
 		if (mode === 'select') {

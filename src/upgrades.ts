@@ -1,4 +1,8 @@
-import type { CompanionMigrationAction, CompanionOptionValues, CompanionStaticUpgradeScript } from '@companion-module/base'
+import type {
+	CompanionMigrationAction,
+	CompanionOptionValues,
+	CompanionStaticUpgradeScript,
+} from '@companion-module/base'
 import { resolveModuleConfig, type ModuleConfig } from './config.js'
 
 const mpsExecuteDefaults = {
@@ -37,8 +41,12 @@ const mpsExecuteDefaults = {
 
 const legacyTrackingParameters = ['pt_speed', 'z_speed', 'sensitivity'] as const
 
-function firstLegacyTrackingParameter(options: CompanionOptionValues): (typeof legacyTrackingParameters)[number] | undefined {
-	return legacyTrackingParameters.find((parameter) => options[parameter] !== undefined && options[parameter] !== 'unchanged')
+function firstLegacyTrackingParameter(
+	options: CompanionOptionValues,
+): (typeof legacyTrackingParameters)[number] | undefined {
+	return legacyTrackingParameters.find(
+		(parameter) => options[parameter] !== undefined && options[parameter] !== 'unchanged',
+	)
 }
 
 function migrateLegacyTrackingControl(action: CompanionMigrationAction): CompanionMigrationAction | undefined {
@@ -265,33 +273,97 @@ function splitUnifiedAction(action: CompanionMigrationAction): CompanionMigratio
 
 	if (oldOptions.service === 'auto_tracking') {
 		switch (oldOptions.at_command) {
-			case 'camera_control': return map('atCameraControl', { id: cameraId, control: value('control', 'start') })
-			case 'tracking': return map('atTracking', { id: cameraId, process: value('process', 'start') })
-			case 'angle': return map('atAngle', { id: cameraId, angle_mode: value('angle_mode', 'upper') })
-			case 'target_face': return map('atTargetFace', { id: cameraId, face_mode: value('face_mode', 'select'), face_id: number('face_id', 1) })
-			case 'auto_face_search': return map('atAutoFaceSearch', { id: cameraId, mode01: value('mode01', '1') })
-			case 'preset': return map('atPreset', { id: cameraId, preset_mode: value('preset_mode', 'recall'), preset_num: number('preset_num', 1) })
-			case 'crop_function': return map('atCropFunction', { id: cameraId, function: value('function', 'on') })
-			case 'crop_start_stop': return map('atCropStartStop', { id: cameraId, target: value('target', 'yellow'), process: value('process', 'start') })
-			case 'crop_angle': return map('atCropAngle', { id: cameraId, target: value('target', 'yellow'), angle_mode: value('angle_mode', 'upper') })
-			case 'crop_target_face': return map('atCropTargetFace', { id: cameraId, target: value('target', 'yellow'), face_mode: value('face_mode', 'select'), crop_face_id: number('crop_face_id', 1) })
-			case 'crop_auto_face_search': return map('atCropAutoFaceSearch', { id: cameraId, target: value('target', 'yellow'), mode01: value('mode01', '1') })
-			case 'crop_adjust': return map('atCropAdjust', { id: cameraId, target: value('target', 'yellow') })
-			case 'crop_output': return map('atCropOutput', { id: cameraId, target: value('target', 'yellow') })
-			case 'sdi_output': return map('atSdiOutputSelect', { id: cameraId, output_mode: value('output_mode', '0') })
-			case 'ndi_output': return map('atNdiOutputSelect', { id: cameraId, output_mode: value('output_mode', '0') })
-			case 'ip2_output': return map('atIp2OutputSelect', { id: cameraId, output_mode: value('output_mode', '0') })
-			case 'state_polling': return map('atStatePolling', { id: cameraId, polling_process: value('polling_process', 'start'), at_polling_interval_ms: number('at_polling_interval_ms', 500) })
+			case 'camera_control':
+				return map('atCameraControl', { id: cameraId, control: value('control', 'start') })
+			case 'tracking':
+				return map('atTracking', { id: cameraId, process: value('process', 'start') })
+			case 'angle':
+				return map('atAngle', { id: cameraId, angle_mode: value('angle_mode', 'upper') })
+			case 'target_face':
+				return map('atTargetFace', {
+					id: cameraId,
+					face_mode: value('face_mode', 'select'),
+					face_id: number('face_id', 1),
+				})
+			case 'auto_face_search':
+				return map('atAutoFaceSearch', { id: cameraId, mode01: value('mode01', '1') })
+			case 'preset':
+				return map('atPreset', {
+					id: cameraId,
+					preset_mode: value('preset_mode', 'recall'),
+					preset_num: number('preset_num', 1),
+				})
+			case 'crop_function':
+				return map('atCropFunction', { id: cameraId, function: value('function', 'on') })
+			case 'crop_start_stop':
+				return map('atCropStartStop', {
+					id: cameraId,
+					target: value('target', 'yellow'),
+					process: value('process', 'start'),
+				})
+			case 'crop_angle':
+				return map('atCropAngle', {
+					id: cameraId,
+					target: value('target', 'yellow'),
+					angle_mode: value('angle_mode', 'upper'),
+				})
+			case 'crop_target_face':
+				return map('atCropTargetFace', {
+					id: cameraId,
+					target: value('target', 'yellow'),
+					face_mode: value('face_mode', 'select'),
+					crop_face_id: number('crop_face_id', 1),
+				})
+			case 'crop_auto_face_search':
+				return map('atCropAutoFaceSearch', {
+					id: cameraId,
+					target: value('target', 'yellow'),
+					mode01: value('mode01', '1'),
+				})
+			case 'crop_adjust':
+				return map('atCropAdjust', { id: cameraId, target: value('target', 'yellow') })
+			case 'crop_output':
+				return map('atCropOutput', { id: cameraId, target: value('target', 'yellow') })
+			case 'sdi_output':
+				return map('atSdiOutputSelect', { id: cameraId, output_mode: value('output_mode', '0') })
+			case 'ndi_output':
+				return map('atNdiOutputSelect', { id: cameraId, output_mode: value('output_mode', '0') })
+			case 'ip2_output':
+				return map('atIp2OutputSelect', { id: cameraId, output_mode: value('output_mode', '0') })
+			case 'state_polling':
+				return map('atStatePolling', {
+					id: cameraId,
+					polling_process: value('polling_process', 'start'),
+					at_polling_interval_ms: number('at_polling_interval_ms', 500),
+				})
 		}
 	}
 
 	if (oldOptions.service === 'auto_framing') {
 		switch (oldOptions.af_command) {
-			case 'framing_enable': return map('framingEnable', { id: cameraId, enable: value('enable', 'on') })
-			case 'framing_start_stop': return map('framingStartStop', { id: cameraId, process: value('process', 'start') })
-			case 'framing_state': return map('framingStatePolling', { id: cameraId, polling_process: value('polling_process', 'start'), af_polling_interval_ms: number('af_polling_interval_ms', 500) })
-			case 'target_id': return map('targetIdSelect', { id: cameraId, target_source: value('target_source', 'slot'), target_slot: number('target_slot', 1), target_id_expression: value('target_id_expression', '6239') })
-			case 'next_target': return map('nextTarget', { id: cameraId, next_target_direction: value('next_target_direction', 'R'), next_target_vertical_match_ratio: number('next_target_vertical_match_ratio', 70) })
+			case 'framing_enable':
+				return map('framingEnable', { id: cameraId, enable: value('enable', 'on') })
+			case 'framing_start_stop':
+				return map('framingStartStop', { id: cameraId, process: value('process', 'start') })
+			case 'framing_state':
+				return map('framingStatePolling', {
+					id: cameraId,
+					polling_process: value('polling_process', 'start'),
+					af_polling_interval_ms: number('af_polling_interval_ms', 500),
+				})
+			case 'target_id':
+				return map('targetIdSelect', {
+					id: cameraId,
+					target_source: value('target_source', 'slot'),
+					target_slot: number('target_slot', 1),
+					target_id_expression: value('target_id_expression', '6239'),
+				})
+			case 'next_target':
+				return map('nextTarget', {
+					id: cameraId,
+					next_target_direction: value('next_target_direction', 'R'),
+					next_target_vertical_match_ratio: number('next_target_vertical_match_ratio', 70),
+				})
 			case 'tracking_control': {
 				const parameter = value('af_tracking_param', 'sensitivity')
 				if (!['pt_speed', 'z_speed', 'sensitivity'].includes(parameter)) return undefined
@@ -301,20 +373,48 @@ function splitUnifiedAction(action: CompanionMigrationAction): CompanionMigratio
 					af_tracking_value: value('af_tracking_value', '0'),
 				})
 			}
-			case 'tracking_control_step': return map('trackingControlStep', { id: cameraId, af_tracking_step_param: value('af_tracking_step_param', 'sensitivity'), af_tracking_step_direction: value('af_tracking_step_direction', 'inc') })
-			case 'auto_face_search': return map('autoFaceSearch', { id: cameraId, mode01: value('mode01', '1') })
-			case 'preset': return map('afPreset', { id: cameraId, preset_mode: value('preset_mode', 'recall'), preset_num: number('preset_num', 1) })
-			case 'target_frame': return map('afTargetFrame', { id: cameraId, preset_mode: value('preset_mode', 'recall'), preset_num: number('preset_num', 1) })
-			case 'auto_zoom': return map('autoZoom', { id: cameraId, mode01: value('mode01', '1') })
+			case 'tracking_control_step':
+				return map('trackingControlStep', {
+					id: cameraId,
+					af_tracking_step_param: value('af_tracking_step_param', 'sensitivity'),
+					af_tracking_step_direction: value('af_tracking_step_direction', 'inc'),
+				})
+			case 'auto_face_search':
+				return map('autoFaceSearch', { id: cameraId, mode01: value('mode01', '1') })
+			case 'preset':
+				return map('afPreset', {
+					id: cameraId,
+					preset_mode: value('preset_mode', 'recall'),
+					preset_num: number('preset_num', 1),
+				})
+			case 'target_frame':
+				return map('afTargetFrame', {
+					id: cameraId,
+					preset_mode: value('preset_mode', 'recall'),
+					preset_num: number('preset_num', 1),
+				})
+			case 'auto_zoom':
+				return map('autoZoom', { id: cameraId, mode01: value('mode01', '1') })
 		}
 	}
 
 	if (oldOptions.service === 'video_mixer') {
 		switch (oldOptions.vm_command) {
-			case 'spgm': return map('vmSwitchPgm', { video_cell: number('video_cell', 1) })
-			case 'sdsk': return map('vmDsk', { video_dsk_control: value('video_dsk_control', '1') })
-			case 'control_volume': return map('vmControlVolume', { volume_operation: value('volume_operation', 'set'), volume: number('volume', 100), volume_step: number('volume_step', 1) })
-			case 'state_polling': return map('vmStatePolling', { polling_process: value('polling_process', 'start'), vm_polling_interval_ms: number('vm_polling_interval_ms', 500) })
+			case 'spgm':
+				return map('vmSwitchPgm', { video_cell: number('video_cell', 1) })
+			case 'sdsk':
+				return map('vmDsk', { video_dsk_control: value('video_dsk_control', '1') })
+			case 'control_volume':
+				return map('vmControlVolume', {
+					volume_operation: value('volume_operation', 'set'),
+					volume: number('volume', 100),
+					volume_step: number('volume_step', 1),
+				})
+			case 'state_polling':
+				return map('vmStatePolling', {
+					polling_process: value('polling_process', 'start'),
+					vm_polling_interval_ms: number('vm_polling_interval_ms', 500),
+				})
 		}
 	}
 

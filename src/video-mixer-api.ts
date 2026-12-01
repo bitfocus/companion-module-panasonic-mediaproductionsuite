@@ -20,7 +20,10 @@ export class VideoMixerApi {
 	private config: ResolvedModuleConfig
 	private log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void
 
-	constructor(config: ResolvedModuleConfig, log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void) {
+	constructor(
+		config: ResolvedModuleConfig,
+		log: (level: 'info' | 'warn' | 'error' | 'debug', message: string) => void,
+	) {
 		this.config = config
 		this.log = log
 	}
@@ -80,7 +83,10 @@ export class VideoMixerApi {
 		return result as unknown as VideoMixerResponse
 	}
 
-	private async sendCommand(command: string, params: Record<string, string | number> = {}): Promise<VideoMixerResponse> {
+	private async sendCommand(
+		command: string,
+		params: Record<string, string | number> = {},
+	): Promise<VideoMixerResponse> {
 		const url = this.buildUrl(command, params)
 		this.log('debug', `Video Mixer API: ${url}`)
 
