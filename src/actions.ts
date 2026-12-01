@@ -51,6 +51,8 @@ function createSerializableVisibility(
                 const visibility = (${visibility.toString()})
                 return visibility({ ...routeOptions, ...values }, context)
         }`
+	// The source is generated from this module's own visibility functions, not from user input
+	// eslint-disable-next-line @typescript-eslint/no-implied-eval
 	return new Function(`return (${source})`)() as VisibilityFunction
 }
 
@@ -1337,7 +1339,7 @@ export function getActionDefinitions(instance: PanasonicAutoFramingInstance): Co
 			],
 			callback: async (action) => {
 				const source = String(action.options.target_source ?? 'slot')
-				let cameraId = Number(action.options.camera_id)
+				const cameraId = Number(action.options.camera_id)
 				let targetId: number
 
 				if (source === 'slot') {
@@ -3096,9 +3098,9 @@ export function getActionDefinitions(instance: PanasonicAutoFramingInstance): Co
 		'vmSwitchPgm',
 		'vmDsk',
 	])
-	return Object.fromEntries(
+	return Object.fromEntries<CompanionActionDefinitions[string]>(
 		Object.entries(definitions).filter(([actionId]) => actionId === 'mps_execute' || sampleHandlerIds.has(actionId)),
-	) as CompanionActionDefinitions
+	)
 }
 
 export function getActions(instance: PanasonicAutoFramingInstance): CompanionActionDefinitions {

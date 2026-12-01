@@ -65,7 +65,7 @@ export class PanasonicAutoFramingInstance extends InstanceBase<ModuleConfig> {
 	private trackingControlStepQueues: Map<number, Promise<void>> = new Map()
 
 	constructor(internal: unknown) {
-		super(internal as ConstructorParameters<typeof InstanceBase<ModuleConfig>>[0])
+		super(internal)
 	}
 
 	override checkFeedbacks(...feedbackTypes: string[]): void {
@@ -224,7 +224,7 @@ export class PanasonicAutoFramingInstance extends InstanceBase<ModuleConfig> {
 		const operationLock = new Promise<void>((resolve) => {
 			releaseOperation = resolve
 		})
-		const queuedOperation = previousOperation.then(() => operationLock)
+		const queuedOperation = previousOperation.then(async () => operationLock)
 		this.videoMixerVolumeQueue = queuedOperation
 
 		await previousOperation
@@ -532,7 +532,7 @@ export class PanasonicAutoFramingInstance extends InstanceBase<ModuleConfig> {
 		const operationLock = new Promise<void>((resolve) => {
 			releaseOperation = resolve
 		})
-		const queuedOperation = previousOperation.then(() => operationLock)
+		const queuedOperation = previousOperation.then(async () => operationLock)
 		this.trackingControlStepQueues.set(cameraId, queuedOperation)
 
 		await previousOperation

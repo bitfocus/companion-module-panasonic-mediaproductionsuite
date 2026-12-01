@@ -1,7 +1,10 @@
 import type {
 	CompanionMigrationAction,
 	CompanionOptionValues,
+	CompanionStaticUpgradeProps,
+	CompanionStaticUpgradeResult,
 	CompanionStaticUpgradeScript,
+	CompanionUpgradeContext,
 } from '@companion-module/base'
 import { resolveModuleConfig, type ModuleConfig } from './config.js'
 
@@ -422,7 +425,10 @@ function splitUnifiedAction(action: CompanionMigrationAction): CompanionMigratio
 }
 
 export const UpgradeScripts: CompanionStaticUpgradeScript<ModuleConfig>[] = [
-	(_context, props) => {
+	(
+		_context: CompanionUpgradeContext<ModuleConfig>,
+		props: CompanionStaticUpgradeProps<ModuleConfig>,
+	): CompanionStaticUpgradeResult<ModuleConfig> => {
 		if (!props.config) {
 			return {
 				updatedConfig: null,
@@ -450,7 +456,10 @@ export const UpgradeScripts: CompanionStaticUpgradeScript<ModuleConfig>[] = [
 			updatedFeedbacks: [],
 		}
 	},
-	(_context, props) => ({
+	(
+		_context: CompanionUpgradeContext<ModuleConfig>,
+		props: CompanionStaticUpgradeProps<ModuleConfig>,
+	): CompanionStaticUpgradeResult<ModuleConfig> => ({
 		updatedConfig: null,
 		updatedActions: props.actions.flatMap((action) => {
 			const migrated = migrateAction(action)
@@ -458,7 +467,10 @@ export const UpgradeScripts: CompanionStaticUpgradeScript<ModuleConfig>[] = [
 		}),
 		updatedFeedbacks: [],
 	}),
-	(_context, props) => ({
+	(
+		_context: CompanionUpgradeContext<ModuleConfig>,
+		props: CompanionStaticUpgradeProps<ModuleConfig>,
+	): CompanionStaticUpgradeResult<ModuleConfig> => ({
 		updatedConfig: null,
 		updatedActions: props.actions.flatMap((action) => {
 			const migrated = splitUnifiedAction(action)
@@ -466,7 +478,10 @@ export const UpgradeScripts: CompanionStaticUpgradeScript<ModuleConfig>[] = [
 		}),
 		updatedFeedbacks: [],
 	}),
-	(_context, props) => ({
+	(
+		_context: CompanionUpgradeContext<ModuleConfig>,
+		props: CompanionStaticUpgradeProps<ModuleConfig>,
+	): CompanionStaticUpgradeResult<ModuleConfig> => ({
 		updatedConfig: null,
 		updatedActions: props.actions.flatMap((action) => {
 			if (action.actionId !== 'trackingControl') return []

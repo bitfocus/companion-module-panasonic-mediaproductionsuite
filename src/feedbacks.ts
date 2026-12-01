@@ -945,9 +945,9 @@ export function getFeedbacks(instance: PanasonicAutoFramingInstance): CompanionF
 		},
 	}
 
-	return Object.fromEntries(
+	return Object.fromEntries<CompanionFeedbackDefinitions[string]>(
 		Object.entries(definitions).filter(
 			([feedbackId]) => sampleFeedbackIds.has(feedbackId) || feedbackId === 'video_mixer_state_polling',
 		),
-	) as CompanionFeedbackDefinitions
+	)
 }
