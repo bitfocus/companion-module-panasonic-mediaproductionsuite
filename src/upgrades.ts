@@ -35,6 +35,36 @@ const mpsExecuteDefaults = {
 	video_dsk_control: '1',
 }
 
+const legacyTrackingParameters = ['pt_speed', 'z_speed', 'sensitivity'] as const
+
+function firstLegacyTrackingParameter(options: CompanionOptionValues): (typeof legacyTrackingParameters)[number] | undefined {
+	return legacyTrackingParameters.find((parameter) => options[parameter] !== undefined && options[parameter] !== 'unchanged')
+}
+
+function migrateLegacyTrackingControl(action: CompanionMigrationAction): CompanionMigrationAction | undefined {
+	if (action.options.id !== undefined && action.options.camera_id === undefined) return undefined
+	const parameter = firstLegacyTrackingParameter(action.options)
+	if (parameter === undefined) return undefined
+	return {
+		...action,
+		actionId: 'trackingControl',
+		options: {
+			id: Number(action.options.camera_id ?? 1),
+			af_tracking_param: parameter,
+			af_tracking_value: String(action.options[parameter]),
+		},
+	}
+}
+
+const legacyFeedbackRenames: Record<string, { feedbackId: string; options?: CompanionOptionValues }> = {
+	framingEnabled: { feedbackId: 'auto_framing_enabled' },
+	framingRunning: { feedbackId: 'auto_framing_running' },
+	autoZoomEnabled: { feedbackId: 'auto_framing_auto_zoom' },
+	autoFaceSearchEnabled: { feedbackId: 'auto_framing_auto_face_search' },
+	atTrackingActive: { feedbackId: 'auto_tracking_running', options: { state: 'on' } },
+	atConnectionState: { feedbackId: 'auto_tracking_enabled', options: { state: 'enabled' } },
+}
+
 function migrateAction(action: CompanionMigrationAction): CompanionMigrationAction | undefined {
 	const oldOptions = action.options
 	if (action.actionId === 'mps_execute') {
@@ -149,11 +179,8 @@ function migrateAction(action: CompanionMigrationAction): CompanionMigrationActi
 			})
 			break
 		case 'trackingControl': {
-			const selected = (['sensitivity', 'pt_speed', 'z_speed'] as const).filter(
-				(parameter) => oldOptions[parameter] !== undefined && oldOptions[parameter] !== 'unchanged',
-			)
-			if (selected.length !== 1) return undefined
-			const [parameter] = selected
+			const parameter = firstLegacyTrackingParameter(oldOptions)
+			if (parameter === undefined) return undefined
 			set('auto_framing', 'tracking_control', {
 				af_tracking_param: parameter,
 				af_tracking_value: String(oldOptions[parameter]),
@@ -215,24 +242,7 @@ function migrateAction(action: CompanionMigrationAction): CompanionMigrationActi
 }
 
 function splitUnifiedAction(action: CompanionMigrationAction): CompanionMigrationAction | undefined {
-	if (action.actionId === 'trackingControl') {
-		if (action.options.id !== undefined && action.options.camera_id === undefined) return undefined
-		const parameters = ['sensitivity', 'pt_speed', 'z_speed'] as const
-		const selected = parameters.filter((parameter) =>
-			action.options[parameter] !== undefined && action.options[parameter] !== 'unchanged',
-		)
-		if (selected.length !== 1) return undefined
-		const [parameter] = selected
-		return {
-			...action,
-			actionId: 'trackingControl',
-			options: {
-				id: Number(action.options.camera_id ?? 1),
-				af_tracking_param: parameter,
-				af_tracking_value: String(action.options[parameter]),
-			},
-		}
-	}
+	if (action.actionId === 'trackingControl') return migrateLegacyTrackingControl(action)
 	if (action.actionId === 'vmControlVolume') {
 		if (action.options.volume_operation !== undefined) return undefined
 		return {
@@ -355,5 +365,18 @@ export const UpgradeScripts: CompanionStaticUpgradeScript<ModuleConfig>[] = [
 			return migrated ? [migrated] : []
 		}),
 		updatedFeedbacks: [],
+	}),
+	(_context, props) => ({
+		updatedConfig: null,
+		updatedActions: props.actions.flatMap((action) => {
+			if (action.actionId !== 'trackingControl') return []
+			const migrated = migrateLegacyTrackingControl(action)
+			return migrated ? [migrated] : []
+		}),
+		updatedFeedbacks: props.feedbacks.flatMap((feedback) => {
+			const rename = legacyFeedbackRenames[feedback.feedbackId]
+			if (!rename) return []
+			return [{ ...feedback, feedbackId: rename.feedbackId, options: { ...feedback.options, ...rename.options } }]
+		}),
 	}),
 ]
