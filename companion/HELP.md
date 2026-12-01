@@ -21,49 +21,51 @@ The module registers the following 32 operation-level Actions. These are the nam
 Choice labels: `【AutoTracking】 Tracking Function (Enable/Disable)` and `【AutoTracking】 Crop Tracking Function (Enable/Disable)` use Enable/Disable; `【AutoTracking】 AutoFace Search (On/Off)`, `【AutoTracking】 Crop Y/G/MG AutoFace Search (On/Off)`, `【AutoFraming】 AutoFace Search (On/Off)`, and `【AutoFraming】 AutoZoom (On/Off)` use On/Off; the `【AutoTracking】 SDI Output Select (Full/Crop)`, `【AutoTracking】 NDI Output Select (Full/Crop)`, and `【AutoTracking】 IP2 Output Select (Full/Crop)` use Full/Crop. These are display-label changes only; option IDs, defaults, selected values, and callbacks are unchanged.
 
 - **Auto Tracking (17)**
-	- `【AutoTracking】 Tracking Function (Enable/Disable)`
-	- `【AutoTracking】 Tracking (Start/Stop)`
-	- `【AutoTracking】 Angle (Upper Body, Full Body, Full, Off)`
-	- `【AutoTracking】 Target Face (Select/Clear)`
-	- `【AutoTracking】 AutoFace Search (On/Off)`
-	- `【AutoTracking】 Preset (Recall/Set/Clear)`
-	- `【AutoTracking】 Crop Tracking Function (Enable/Disable)`
-	- `【AutoTracking】 Crop Tracking (Start/Stop)`
-	- `【AutoTracking】 Crop Y/G/MG Angle (Upper Body, Full Body, Full, Off)`
-	- `【AutoTracking】 Crop Y/G/MG Target Face (Select/Clear)`
-	- `【AutoTracking】 Crop Y/G/MG AutoFace Search (On/Off)`
-	- `【AutoTracking】 Crop Adjust Select (Y/G/MG)`
-	- `【AutoTracking】 Crop Output Select (Y/G/MG)`
-	- `【AutoTracking】 SDI Output Select (Full/Crop)`
-	- `【AutoTracking】 NDI Output Select (Full/Crop)`
-	- `【AutoTracking】 IP2 Output Select (Full/Crop)`
-	- `【AutoTracking】 TrackingState Polling (Start/Stop)`
+  - `【AutoTracking】 Tracking Function (Enable/Disable)`
+  - `【AutoTracking】 Tracking (Start/Stop)`
+  - `【AutoTracking】 Angle (Upper Body, Full Body, Full, Off)`
+  - `【AutoTracking】 Target Face (Select/Clear)`
+  - `【AutoTracking】 AutoFace Search (On/Off)`
+  - `【AutoTracking】 Preset (Recall/Set/Clear)`
+  - `【AutoTracking】 Crop Tracking Function (Enable/Disable)`
+  - `【AutoTracking】 Crop Tracking (Start/Stop)`
+  - `【AutoTracking】 Crop Y/G/MG Angle (Upper Body, Full Body, Full, Off)`
+  - `【AutoTracking】 Crop Y/G/MG Target Face (Select/Clear)`
+  - `【AutoTracking】 Crop Y/G/MG AutoFace Search (On/Off)`
+  - `【AutoTracking】 Crop Adjust Select (Y/G/MG)`
+  - `【AutoTracking】 Crop Output Select (Y/G/MG)`
+  - `【AutoTracking】 SDI Output Select (Full/Crop)`
+  - `【AutoTracking】 NDI Output Select (Full/Crop)`
+  - `【AutoTracking】 IP2 Output Select (Full/Crop)`
+  - `【AutoTracking】 TrackingState Polling (Start/Stop)`
 - **Auto Framing (11)**
-	- `【AutoFraming】 Framing Function (Enable/Disable)`
-	- `【AutoFraming】 Framing (Start/Stop)`
-	- `【AutoFraming】 FramingState Polling (Start/Stop)`
-	- `【AutoFraming】 Target Select by ID`
-	- `【AutoFraming】 Next Target (Left/Right)`
-	- `【AutoFraming】 Tracking Parameters (Sensitivity, Pan/Tilt Speed, Zoom Speed)`
-	- `【AutoFraming】 Tracking Parameters (Inc/Dec)`
-	- `【AutoFraming】 AutoFace Search (On/Off)`
-	- `【AutoFraming】 Advanced Preset (Recall/Set/Clear)`
-	- `【AutoFraming】 Target Frame (Recall/Set/Clear)`
-	- `【AutoFraming】 AutoZoom (On/Off)`
+  - `【AutoFraming】 Framing Function (Enable/Disable)`
+  - `【AutoFraming】 Framing (Start/Stop)`
+  - `【AutoFraming】 FramingState Polling (Start/Stop)`
+  - `【AutoFraming】 Target Select by ID`
+  - `【AutoFraming】 Next Target (Left/Right)`
+  - `【AutoFraming】 Tracking Parameters (Sensitivity, Pan/Tilt Speed, Zoom Speed)`
+  - `【AutoFraming】 Tracking Parameters (Inc/Dec)`
+  - `【AutoFraming】 AutoFace Search (On/Off)`
+  - `【AutoFraming】 Advanced Preset (Recall/Set/Clear)`
+  - `【AutoFraming】 Target Frame (Recall/Set/Clear)`
+  - `【AutoFraming】 AutoZoom (On/Off)`
 - **Video Mixer (4)**
-	- `【VideoMixer】 Select PGM source`
-	- `【VideoMixer】 DSK Control (On/Off)`
-	- `【VideoMixer】 Audio Volume Controll`
-	- `【VideoMixer】 VideoMixerState Polling (Start/Stop)`
+  - `【VideoMixer】 Select PGM source`
+  - `【VideoMixer】 DSK Control (On/Off)`
+  - `【VideoMixer】 Audio Volume Controll`
+  - `【VideoMixer】 VideoMixerState Polling (Start/Stop)`
 
 ## Auto Framing Action Descriptions
 
 ### Basic Controls
+
 - **`【AutoFraming】 Framing Function (Enable/Disable)`** - Enable or disable Auto Framing for a camera
 - **`【AutoFraming】 Framing (Start/Stop)`** - Start or stop framing
 - **`【AutoFraming】 FramingState Polling (Start/Stop)`** - Poll one camera every 100-60000ms (default 500ms); stopped on module/config lifecycle changes
 
 ### Tracking Controls
+
 - **`【AutoFraming】 Tracking Parameters (Sensitivity, Pan/Tilt Speed, Zoom Speed)`** - Select one parameter group and set its value (-2 to 2)
 - **`【AutoFraming】 Tracking Parameters (Inc/Dec)`** - Increase or decrease one setting by one, clamped to -2..2; requires current FramingState
 - **Auto Framing Presets** - Set Sensitivity, Pan/Tilt Speed, or Zoom Speed to -2..2; increment/decrement each value; recall Advanced Presets 2/3 and Target Frames 1/2/3; select Target ID slots 2/3
@@ -71,10 +73,12 @@ Choice labels: `【AutoTracking】 Tracking Function (Enable/Disable)` and `【A
 - **`【AutoFraming】 AutoZoom (On/Off)`** - Enable or disable automatic zoom
 
 ### Preset Management
+
 - **`【AutoFraming】 Advanced Preset (Recall/Set/Clear)`** - Manage advanced presets (1-999)
 - **`【AutoFraming】 Target Frame (Recall/Set/Clear)`** - Manage target frame presets (1-999)
 
 ### Target Selection
+
 - **`【AutoFraming】 Target Select by ID`** - Select a detected person by slot 1-20 or direct ID/variable
 - **`【AutoFraming】 Next Target (Left/Right)`** - Select the nearest detected person left/right using vertical overlap
 
@@ -120,45 +124,45 @@ Camera-specific Feedbacks with Camera ID 0 follow the camera selected by the mos
 
 ### Auto Framing Feedbacks
 
-| Feedback | True when | Options |
-|---|---|---|
-| **AutoFraming Enabled** | `【AutoFraming】 Framing Function (Enable/Disable)` is enabled | Camera ID 0-99, default 0 |
-| **AutoFraming Running** | `【AutoFraming】 Framing (Start/Stop)` is running | Camera ID 0-99, default 0 |
-| **AutoFraming AutoFaceSearch** | Auto Face Search is enabled | Camera ID 0-99, default 0 |
-| **AutoFraming AutoZoom** | Auto Zoom is enabled | Camera ID 0-99, default 0 |
+| Feedback                             | True when                                                           | Options                   |
+| ------------------------------------ | ------------------------------------------------------------------- | ------------------------- |
+| **AutoFraming Enabled**              | `【AutoFraming】 Framing Function (Enable/Disable)` is enabled      | Camera ID 0-99, default 0 |
+| **AutoFraming Running**              | `【AutoFraming】 Framing (Start/Stop)` is running                   | Camera ID 0-99, default 0 |
+| **AutoFraming AutoFaceSearch**       | Auto Face Search is enabled                                         | Camera ID 0-99, default 0 |
+| **AutoFraming AutoZoom**             | Auto Zoom is enabled                                                | Camera ID 0-99, default 0 |
 | **AutoFraming FramingState Polling** | The selected camera's explicit FramingState polling timer is active | Camera ID 1-99, default 1 |
 
 The four state Feedbacks read the selected camera's existing FramingState/Action state. Polling is started separately with `【AutoFraming】 FramingState Polling (Start/Stop)`. For legacy polling Feedback assignments without Camera ID, the most recent Action camera is used.
 
 ### Auto Tracking Feedbacks
 
-| Feedback | True when | Options |
-|---|---|---|
-| **AutoTracking Enabled** | `【AutoTracking】 Tracking Function (Enable/Disable)` is enabled (`connection=1`) | Camera ID 0-99, default 0; state: Enabled (On) / Disabled (Off) |
-| **AutoTracking Running** | Tracking is running | Camera ID 0-99, default 0; state: Running (Start) / Stopped (Stop) |
-| **AutoTracking AutoFaceSearch** | Auto Face Search is enabled | Camera ID 0-99, default 0; state: On / Off |
-| **AutoTracking CropFunction** | Crop Function is enabled | Camera ID 0-99, default 0; state: On / Off |
-| **AutoTracking Crop Running** | The selected Crop target is running | Camera ID 0-99, default 0; state: Running (Start) / Stopped (Stop); target: Any / Yellow / Green / Magenta, default Any |
-| **AutoTracking Crop Yellow Running** | Yellow Crop is running | Camera ID 0-99, default 0; state: Running (Start) / Stopped (Stop) |
-| **AutoTracking Crop Green Running** | Green Crop is running | Camera ID 0-99, default 0; state: Running (Start) / Stopped (Stop) |
-| **AutoTracking Crop Magenta Running** | Magenta Crop is running | Camera ID 0-99, default 0; state: Running (Start) / Stopped (Stop) |
-| **AutoTracking Crop Yellow Stopped** | Yellow Crop is stopped | Camera ID 0-99, default 0; default state: Stopped |
-| **AutoTracking Crop Green Stopped** | Green Crop is stopped | Camera ID 0-99, default 0; default state: Stopped |
-| **AutoTracking Crop Magenta Stopped** | Magenta Crop is stopped | Camera ID 0-99, default 0; default state: Stopped |
-| **AutoTracking Crop AutoFaceSearch** | Auto Face Search is enabled for the selected Crop target | Camera ID 0-99, default 0; state: On / Off; target: Any / Yellow / Green / Magenta, default Any |
-| **AutoTracking Crop AutoFaceSearch Yellow** | Yellow Crop Auto Face Search is enabled | Camera ID 0-99, default 0; state: On / Off |
-| **AutoTracking Crop AutoFaceSearch Green** | Green Crop Auto Face Search is enabled | Camera ID 0-99, default 0; state: On / Off |
-| **AutoTracking Crop AutoFaceSearch Magenta** | Magenta Crop Auto Face Search is enabled | Camera ID 0-99, default 0; state: On / Off |
-| **AutoTracking State Polling** | The selected camera's CameraState/CropState polling timer is active | Camera ID 1-99, default 1 |
+| Feedback                                     | True when                                                                         | Options                                                                                                                 |
+| -------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **AutoTracking Enabled**                     | `【AutoTracking】 Tracking Function (Enable/Disable)` is enabled (`connection=1`) | Camera ID 0-99, default 0; state: Enabled (On) / Disabled (Off)                                                         |
+| **AutoTracking Running**                     | Tracking is running                                                               | Camera ID 0-99, default 0; state: Running (Start) / Stopped (Stop)                                                      |
+| **AutoTracking AutoFaceSearch**              | Auto Face Search is enabled                                                       | Camera ID 0-99, default 0; state: On / Off                                                                              |
+| **AutoTracking CropFunction**                | Crop Function is enabled                                                          | Camera ID 0-99, default 0; state: On / Off                                                                              |
+| **AutoTracking Crop Running**                | The selected Crop target is running                                               | Camera ID 0-99, default 0; state: Running (Start) / Stopped (Stop); target: Any / Yellow / Green / Magenta, default Any |
+| **AutoTracking Crop Yellow Running**         | Yellow Crop is running                                                            | Camera ID 0-99, default 0; state: Running (Start) / Stopped (Stop)                                                      |
+| **AutoTracking Crop Green Running**          | Green Crop is running                                                             | Camera ID 0-99, default 0; state: Running (Start) / Stopped (Stop)                                                      |
+| **AutoTracking Crop Magenta Running**        | Magenta Crop is running                                                           | Camera ID 0-99, default 0; state: Running (Start) / Stopped (Stop)                                                      |
+| **AutoTracking Crop Yellow Stopped**         | Yellow Crop is stopped                                                            | Camera ID 0-99, default 0; default state: Stopped                                                                       |
+| **AutoTracking Crop Green Stopped**          | Green Crop is stopped                                                             | Camera ID 0-99, default 0; default state: Stopped                                                                       |
+| **AutoTracking Crop Magenta Stopped**        | Magenta Crop is stopped                                                           | Camera ID 0-99, default 0; default state: Stopped                                                                       |
+| **AutoTracking Crop AutoFaceSearch**         | Auto Face Search is enabled for the selected Crop target                          | Camera ID 0-99, default 0; state: On / Off; target: Any / Yellow / Green / Magenta, default Any                         |
+| **AutoTracking Crop AutoFaceSearch Yellow**  | Yellow Crop Auto Face Search is enabled                                           | Camera ID 0-99, default 0; state: On / Off                                                                              |
+| **AutoTracking Crop AutoFaceSearch Green**   | Green Crop Auto Face Search is enabled                                            | Camera ID 0-99, default 0; state: On / Off                                                                              |
+| **AutoTracking Crop AutoFaceSearch Magenta** | Magenta Crop Auto Face Search is enabled                                          | Camera ID 0-99, default 0; state: On / Off                                                                              |
+| **AutoTracking State Polling**               | The selected camera's CameraState/CropState polling timer is active               | Camera ID 1-99, default 1                                                                                               |
 
 For aggregate Crop Feedbacks, Any/On or Any/Running is true when at least one color is active; Any/Off or Any/Stopped is true only when all colors are inactive. Tracking and Auto Face Search use Action ACK and explicitly polled CameraState; Crop Feedbacks use Action ACK and explicitly polled CropState. Unknown state does not match On/Off or Running/Stopped. Polling Feedbacks report timer state only and do not start requests.
 
 ### Video Mixer Feedbacks
 
-| Feedback | True when |
-|---|---|
-| **VideoMixer DSK On** | The most recently acknowledged `【VideoMixer】 DSK Control (On/Off)` Action enabled DSK |
-| **VideoMixer Status Polling** | The module-wide Video Mixer state polling timer is active |
+| Feedback                      | True when                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------- |
+| **VideoMixer DSK On**         | The most recently acknowledged `【VideoMixer】 DSK Control (On/Off)` Action enabled DSK |
+| **VideoMixer Status Polling** | The module-wide Video Mixer state polling timer is active                               |
 
 Video Mixer state Feedbacks update from explicit `【VideoMixer】 VideoMixerState Polling (Start/Stop)`, except DSK On, which reflects the last acknowledged `【VideoMixer】 DSK Control (On/Off)` Action.
 
@@ -171,6 +175,7 @@ There are 102 presets: 26 Sample presets, 46 AutoTracking additions, 28 AutoFram
 Use the camera number in place of `{N}` (1-10). Auto Tracking state is available as `cam{N}_auto_tracking_*`; Auto Framing state uses `cam{N}_framing_*`. Crop Running, Crop Angle, and Crop AutoFaceSearch also have `_yellow`, `_green`, and `_magenta` variants. Renamed Variable IDs have no old-ID aliases, so update saved Companion button references. `cam{N}_at_connection`, `cam{N}_at_detection`, and `cam{N}_at_tracking` are not provided.
 
 FramingState person IDs are available in camera-specific and global slots. `cam{N}_framing_person_id_1` through `cam{N}_framing_person_id_5` hold the first five people for cameras 1-10 in response order; missing slots are empty strings and failed polls retain previous values. The existing `auto_framing_person_id_1` through `auto_framing_person_id_20` continue to show the first 20 people from the latest camera update, identified by `auto_framing_last_camera_id`. Video Mixer Variables are global:
+
 - `vm_pgm_cell` - Current PGM cell number
 - `vm_layout` - Current Multi View layout
 - `vm_enabled` - Video Mixer enabled status
@@ -180,6 +185,7 @@ FramingState person IDs are available in camera-specific and global slots. `cam{
 - `last_error` - Most recent logged error message
 
 ### State Polling and Variable Updates
+
 - Auto Framing has no all-camera background state polling. `【AutoFraming】 FramingState Polling (Start/Stop)` fetches the selected camera immediately, then at its 100-60000ms interval (default 500ms). Stop clears that camera's timer.
 - Auto Tracking has no all-camera background CameraState/CropState polling. `【AutoTracking】 TrackingState Polling (Start/Stop)` fetches CameraState followed by CropState immediately and at the selected 100-60000ms interval (default 500ms). Stop clears that camera's timer; config updates and module destruction clear all polling timers.
 - Polling Feedback callbacks only read timer state; they do not issue requests or mutate state. Start/Stop, config updates, and module destruction reevaluate the relevant Feedbacks.
